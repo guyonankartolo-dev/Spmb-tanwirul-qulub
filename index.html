@@ -1,0 +1,199 @@
+
+            
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPMB Online - MTs. Tanwirul Qulub Sungelebak Karanggeneng</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <!-- SheetJS (Export Excel) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <!-- jsPDF & AutoTable (Export PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        emerald: { 850: '#064e3b', 950: '#022c22' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html.lenis, html.lenis body { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+
+        .islamic-pattern {
+            background-color: #022c22;
+            background-image: radial-gradient(#059669 0.75px, transparent 0.75px), radial-gradient(#d97706 0.75px, #022c22 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: fixed; left: 0; top: 0; width: 100%;
+                background: white !important; color: black !important;
+                padding: 20px; box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
+
+    <!-- Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden transform transition-all my-8">
+            <div class="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-lg">Informasi</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-emerald-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-content" class="p-6 max-h-[80vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 glass-card border-b border-slate-200/80 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('public')">
+                    <div id="nav-logo-container" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-950 flex items-center justify-center text-amber-400 shadow-lg shadow-emerald-900/20 overflow-hidden shrink-0">
+                        <i data-lucide="book-open-check" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800" id="nav-jenjang">MTs</span>
+                            <span class="text-xs font-semibold text-amber-600" id="nav-ta">TA 2026/2027</span>
+                        </div>
+                        <h1 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight line-clamp-1" id="nav-school-name">MTs. Tanwirul Qulub</h1>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex items-center gap-2" id="public-nav-links">
+                    <a href="#beranda" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 transition">Beranda</a>
+                    <a href="#profil" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 transition">Profil & Program</a>
+                    <a href="#info-ppdb" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 transition">Jadwal & Syarat</a>
+                    <a href="#formulir" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 transition">Daftar Online</a>
+                    <a href="#cek-status" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 transition">Cek Status & Cetak</a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-toggle-admin" onclick="openAdminLogin()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-700 transition shadow-lg shadow-emerald-900/20">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Panitia</span>
+                    </button>
+                    <button id="btn-menu-mobile" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-emerald-50 transition">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 flex flex-col gap-1">
+            <a href="#beranda" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Beranda</a>
+            <a href="#profil" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Profil & Program</a>
+            <a href="#info-ppdb" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Jadwal & Syarat</a>
+            <a href="#formulir" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Daftar Online</a>
+            <a href="#cek-status" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Cek Status & Cetak</a>
+        </div>
+    </nav>
+
+    <!-- ================= HALAMAN PUBLIK ================= -->
+    <main id="view-public">
+
+        <!-- HERO -->
+        <section id="beranda" class="islamic-pattern relative text-white">
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-emerald-900/60 to-emerald-950/90"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 text-center">
+                <p class="font-serif text-amber-400 text-2xl mb-4">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-6">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i> Pendaftaran TA 2026/2027 Dibuka
+                </span>
+                <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+                    SPMB Online<br>
+                    <span class="text-amber-400">MTs. Tanwirul Qulub</span>
+                </h2>
+                <p class="max-w-2xl mx-auto text-emerald-100/90 text-base sm:text-lg mb-10">
+                    Sistem Penerimaan Murid Baru MTs. Tanwirul Qulub Sungelebak Karanggeneng, Kedungdemari, Grabag, Purworejo. Daftar mudah, cepat, dan transparan — semua online.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#formulir" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-base transition shadow-xl shadow-amber-900/30 flex items-center justify-center gap-2">
+                        <i data-lucide="pen-line" class="w-5 h-5"></i> Daftar Sekarang
+                    </a>
+                    <a href="#cek-status" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-base transition backdrop-blur flex items-center justify-center gap-2">
+                        <i data-lucide="search" class="w-5 h-5"></i> Cek Status Pendaftaran
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-2xl mx-auto mt-16">
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur">
+                        <div class="text-3xl font-extrabold text-amber-400" id="stat-kuota">72</div>
+                        <div class="text-xs text-emerald-200 mt-1 font-semibold">Kuota Kelas VII</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur">
+                        <div class="text-3xl font-extrabold text-amber-400" id="stat-pendaftar">0</div>
+                        <div class="text-xs text-emerald-200 mt-1 font-semibold">Pendaftar</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur">
+                        <div class="text-3xl font-extrabold text-amber-400">100%</div>
+                        <div class="text-xs text-emerald-200 mt-1 font-semibold">Bebas Biaya SPMB</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFIL & PROGRAM -->
+        <section id="profil" class="py-20 lg:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Profil & Program</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-4">Mengapa MTs. Tanwirul Qulub?</h2>
+                    <p class="text-slate-500 mt-3">Madrasah Tsanawiyah dengan pembelajaran Al-Qur'an berbasis keunggulan akademik dan akhlakul karimah.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap
